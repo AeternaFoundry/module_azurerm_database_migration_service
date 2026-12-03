@@ -22,6 +22,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.database_migration_services : (
+        can(regex("^^[a-zA-Z0-9][a-zA-Z0-9\\-_.]+$*$", v.name))
+      )
+    ])
+    error_message = "must start with letters/numbers and can contain letters, numbers, underscores, dashes and periods"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_services : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -46,6 +54,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.database_migration_services : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.database_migration_services : (
         contains(["Premium_4vCores", "Standard_1vCores", "Standard_2vCores", "Standard_4vCores"], v.sku_name)
       )
     ])
@@ -59,6 +75,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
